@@ -45,7 +45,6 @@ pub struct Snap {
     pub header: Header,
     pub rows: Vec<Row>,
     pub footer: Footer,
-    pub notice: Option<String>,
     pub sheet: Option<view::Sheet>,
     pub list_h: f64,
     pub icons: HashMap<String, Retained<NSImage>>,
@@ -111,8 +110,8 @@ fn max_list_h(mtm: MainThreadMarker) -> f64 {
 fn render() {
     let Some(mtm) = MainThreadMarker::new() else { return };
     let now = Instant::now();
-    let Some((tab, header, rows, footer, notice, sheet, filter)) = with_model(|m| {
-        (m.tab, view::header(m, now), view::rows(m, now), view::footer(m), view::notice(m), view::sheet(m), m.filter.clone())
+    let Some((tab, header, rows, footer, sheet, filter)) = with_model(|m| {
+        (m.tab, view::header(m, now), view::rows(m, now), view::footer(m), view::sheet(m), m.filter.clone())
     }) else {
         return;
     };
@@ -128,7 +127,7 @@ fn render() {
     let rows_len = rows.len();
     let has_sheet = sheet.is_some();
     SNAP.with(|s| {
-        *s.borrow_mut() = Some(Snap { tab, header: header.clone(), rows, footer: footer.clone(), notice, sheet, list_h, icons })
+        *s.borrow_mut() = Some(Snap { tab, header: header.clone(), rows, footer: footer.clone(), sheet, list_h, icons })
     });
 
     with_views(|v| {
@@ -434,7 +433,7 @@ define_class!(
             let due = if shown {
                 animating || n.is_multiple_of(3)
             } else {
-                // Closed: only settle pending quits, about once a second, so the notice is right on reopen.
+                // Closed: only settle pending quits, about once a second, so the status is right on reopen.
                 quitting && n.is_multiple_of(12)
             };
             if due {

@@ -15,7 +15,7 @@
 - `Model` holds all state. The menu bar calls the same `Model` actions the TUI keys call (`set_tab`, `set_filter`, `set_cursor_pid`, `toggle_pid`, `toggle_all`, `toggle_hidden`, `set_sort`, `refresh_with_toast`, `request`, `confirm_yes`, `confirm_no`).
 - No control passes a pid to act on. Rows only change selection or the cursor. Quit, Stop, Force Quit and Kill go through `Model::request`, which takes its targets from `pick_targets`, and the confirm sheet re-runs the gate on `confirm_yes`. `src/menubar/` never calls `apps::quit`, `apps::force_quit` or `ports::kill`.
 - Protection: Finder and `~/.config/kat/exclude`, background apps with a `com.apple.*` or empty bundle ID, and the port badges (`kat`, `other user`, `docker`, `system`). Nothing launched the menu bar app, so there is no "this terminal": `terminal_pid` is `-1`.
-- Pending quits, the 10 second "still open" notice, dust on death, the refresh once dust settles, and the kitten's poses all come from `Model::tick` and `kitten::pose`.
+- Pending quits, the 10 second "still open" message, dust on death, the refresh once dust settles, and the kitten's poses all come from `Model::tick` and `kitten::pose`.
 
 ## Status item and menu
 
@@ -36,13 +36,13 @@
    - Locked rows have a lock where the checkbox would be, and dim ink. Clicking a row moves the cursor; clicking the checkbox toggles selection. The cursor row is drawn LCD-inverted.
    - A pending row shows `quitting…` or `stopping…` in the status line colour. A gone row breaks into pixel dust over `kitten::PUFF_FOR`, then drops out at the next refresh.
    - Nothing matches the filter: "No apps match" / "No listening ports match".
-3. **Notice line.** The current toast (`✓ Quitting Slack`, `Slack still open (save dialog?)`, `Couldn't stop :3000 node`), on the LCD, for its usual 3 seconds.
-4. **Footer (ginger shell).** Left: a switch, "Background 31" on Apps or "Locked 4" on Ports (the number is how many it would show). Right: a "Force Quit…" or "Kill…" button in danger red ink, and the primary "Quit N" or "Stop N" button. N counts the ticked rows `pick_targets` would act on. With nothing ticked the button reads just "Quit" or "Stop" and acts on the highlighted row, like Enter in the TUI. With nothing to act on, both buttons are disabled.
+3. **Footer (ginger shell).** Left: a switch, "Background 31" on Apps or "Locked 4" on Ports (the number is how many it would show). Right: a "Force Quit…" or "Kill…" button in danger red ink, and the primary "Quit N" or "Stop N" button. N counts the ticked rows `pick_targets` would act on. With nothing ticked the button reads just "Quit" or "Stop" and acts on the highlighted row, like Enter in the TUI. With nothing to act on, both buttons are disabled.
 
 ## Status line
 
-Beside the kitten:
+Beside the kitten, first match wins. There is no separate notice line under the list.
 
+- a problem, for its usual 3 seconds: `Slack still open (save dialog?)`, `Couldn't stop :3000 node`, `:3000 node still running, try Kill…`, a bad exclude file. Long ones wrap onto two lines. Confirmations such as `✓ Quitting Slack` and `↻ 12 apps · 5 ports` aren't shown.
 - something pending: `quitting Slack` or `stopping :8765` (first label, then `+N`)
 - a selection: `eyeing 1.9 GB` on Apps, `eyeing 2 ports` on Ports
 - otherwise: `12 apps · 1.4 GB` or `5 ports`
@@ -70,10 +70,10 @@ The list scrolls freely. Only the arrow keys scroll it to the cursor; redraws fr
 
 ## Timing
 
-While the popover is open, a timer calls `tick` every 250 ms, or every 80 ms while `animating()`. Closed, it ticks once a second only while something is pending, so the notice is right on reopen. Opening the popover refreshes both lists.
+While the popover is open, a timer calls `tick` every 250 ms, or every 80 ms while `animating()`. Closed, it ticks once a second only while something is pending, so the status is right on reopen. Opening the popover refreshes both lists.
 
 ## Code
 
-- `src/menubar/view.rs`: pure. Turns `Model` into `Header`, `Row`s, `Footer`, notice and `Sheet`. Unit tested like `model.rs`.
+- `src/menubar/view.rs`: pure. Turns `Model` into `Header`, `Row`s, `Footer` and `Sheet`. Unit tested like `model.rs`.
 - `src/menubar/draw.rs`: AppKit custom views and table cells.
 - `src/menubar/mod.rs`: `run(foreground)`, single instance, detach, status item, popover, menu, timer and target-action wiring.

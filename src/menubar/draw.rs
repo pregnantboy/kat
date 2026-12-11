@@ -18,7 +18,8 @@ use crate::model::Tab;
 pub const WIDTH: f64 = 400.0;
 pub const HEADER_H: f64 = 92.0;
 pub const SEARCH_H: f64 = 40.0;
-pub const NOTICE_H: f64 = 24.0;
+/// Room under the last row, so it doesn't touch the LCD panel's rounded corner.
+pub const BODY_PAD: f64 = 8.0;
 pub const FOOTER_H: f64 = 52.0;
 pub const ROW_H: f64 = 30.0;
 /// The LCD panel sits inside the shell with this margin on each side.
@@ -121,7 +122,7 @@ fn draw_kitten(snap: &Snap, x: f64, y: f64, px: f64) {
 
 /// The popover's height for a list this tall.
 pub fn board_height(list_h: f64) -> f64 {
-    HEADER_H + SEARCH_H + list_h + NOTICE_H + FOOTER_H
+    HEADER_H + SEARCH_H + list_h + BODY_PAD + FOOTER_H
 }
 
 pub fn list_top() -> f64 {
@@ -129,7 +130,20 @@ pub fn list_top() -> f64 {
 }
 
 pub fn footer_top(list_h: f64) -> f64 {
-    HEADER_H + SEARCH_H + list_h + NOTICE_H
+    HEADER_H + SEARCH_H + list_h + BODY_PAD
+}
+
+/// The status beside the kitten. Short ones sit on one centred line; longer ones (a save dialog
+/// waiting, a quit that failed) wrap onto two.
+fn status(s: &str, ink: &NSColor) {
+    let font = number_font(13.0);
+    let (x, w) = (104.0, 110.0);
+    if width_of(s, &font) <= w {
+        text(s, x, 38.0, &font, ink, w);
+        return;
+    }
+    let a = attrs(&font, ink);
+    unsafe { NSString::from_str(s).drawInRect_withAttributes(rect(x, 27.0, w, 40.0), Some(&a)) };
 }
 
 fn draw_board(view: &NSView, snap: &Snap) {
@@ -143,15 +157,11 @@ fn draw_board(view: &NSView, snap: &Snap) {
     rounded(window, 8.0, &rgb(p.lcd, 1.0));
     stroke_rounded(window, 8.0, &rgb(p.ink, 0.25), 1.0);
     draw_kitten(snap, 20.0, 22.0, 4.0);
-    text(&snap.header.status, 104.0, 38.0, &number_font(13.0), &ink, 110.0);
+    status(&snap.header.status, &ink);
 
-    // The LCD body: filter, rows and the notice line.
-    let body = rect(INSET, HEADER_H, WIDTH - 2.0 * INSET, SEARCH_H + snap.list_h + NOTICE_H);
+    // The LCD body: filter and rows.
+    let body = rect(INSET, HEADER_H, WIDTH - 2.0 * INSET, SEARCH_H + snap.list_h + BODY_PAD);
     rounded(body, 10.0, &rgb(p.lcd, 1.0));
-    if let Some(n) = &snap.notice {
-        let y = HEADER_H + SEARCH_H + snap.list_h + 5.0;
-        text(n, 16.0, y, &system_font(12.0, false), &rgb(p.ink_secondary, 1.0), WIDTH - 32.0);
-    }
 
     // Footer: the switch's label and count. The switch and buttons are real controls.
     let y = footer_top(snap.list_h) + 18.0;
@@ -291,7 +301,7 @@ pub fn sheet_card(snap: &Snap) -> NSRect {
 }
 
 define_class!(
-    /// The whole popover background: shell, LCD panel, kitten, status, notice and footer label.
+    /// The whole popover background: shell, LCD panel, kitten, status and footer label.
     #[unsafe(super(NSView, NSResponder, objc2::runtime::NSObject))]
     #[thread_kind = MainThreadOnly]
     #[name = "KatBoard"]

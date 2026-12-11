@@ -132,7 +132,17 @@ fn plural(n: usize, one: &str, many: &str) -> String {
     format!("{n} {}", if n == 1 { one } else { many })
 }
 
+/// A toast worth showing: problems ("still open", "Couldn't quit", a bad exclude file). Confirmations
+/// like "✓ Quitting Slack" and "↻ 12 apps" are left out, since the status line already says as much.
+fn warning(m: &Model) -> Option<String> {
+    let (msg, _) = m.toast.as_ref()?;
+    (!msg.starts_with('✓') && !msg.starts_with('↻')).then(|| msg.replace(", try ⇧Q", ", try Kill…"))
+}
+
 pub fn status(m: &Model) -> String {
+    if let Some(w) = warning(m) {
+        return w;
+    }
     // Something pending wins, on the current tab first.
     let pending_labels = |tab: Tab| -> Vec<String> {
         match tab {
@@ -302,10 +312,6 @@ pub fn footer(m: &Model) -> Footer {
     }
 }
 
-pub fn notice(m: &Model) -> Option<String> {
-    m.toast.as_ref().map(|(msg, _)| msg.clone())
-}
-
 pub fn sheet(m: &Model) -> Option<Sheet> {
     let (tab, targets) = m.confirm.as_ref()?;
     let n = targets.len();
@@ -444,6 +450,17 @@ mod tests {
         m.port_pick.pending.insert(13, Instant::now());
         m.port_pick.pending.insert(10, Instant::now());
         assert_eq!(status(&m), "stopping :3000 +1");
+    }
+
+    #[test]
+    fn status_shows_problems_but_not_confirmations() {
+        let mut m = apps_model();
+        m.set_toast("✓ Quitting Slack");
+        assert!(status(&m).starts_with("4 apps"));
+        m.set_toast("Slack still open (save dialog?)");
+        assert_eq!(status(&m), "Slack still open (save dialog?)");
+        m.set_toast(":3000 node still running, try ⇧Q");
+        assert_eq!(status(&m), ":3000 node still running, try Kill…");
     }
 
     #[test]
