@@ -131,11 +131,12 @@ footer { padding-block: 28px 48px; color: var(--muted); font: 13px var(--font-mo
 .mb { --shell: #E9823A; --shell-text: #2A1608; --lcd: #DCE3C8; --ink: #232A1C; --ink2: #4A5538; --danger: #B3261E; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mb { --shell: #7A3A14; --shell-text: #FFE9D6; --lcd: #263022; --ink: #D6E4B4; --ink2: #9DAA84; --danger: #FF8A80; } }
 :root[data-theme="dark"] .mb { --shell: #7A3A14; --shell-text: #FFE9D6; --lcd: #263022; --ink: #D6E4B4; --ink2: #9DAA84; --danger: #FF8A80; }
-.mbgrid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: start; }
-.mbgrid ol { margin: 0 0 28px; padding-left: 1.2em; color: var(--muted); }
-.mbgrid li { margin-bottom: 10px; }
-.mbgrid li b { color: var(--fg); font-weight: 600; }
-.mb { font: 13px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-body); color: var(--ink); max-width: 400px; width: 100%; justify-self: center; }
+.mbtext { max-width: 40em; }
+.mbtext ol { margin: 0 0 28px; padding-left: 1.2em; color: var(--muted); }
+.mbtext li { margin-bottom: 10px; }
+.mbtext li b { color: var(--fg); font-weight: 600; }
+.mb { font: 13px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-body); color: var(--ink); max-width: 400px; width: 100%; margin: 0 auto; transform: rotate(-1deg); }
+.mb[hidden] { display: none; }
 .mb .bar { display: flex; justify-content: flex-end; align-items: center; gap: 14px; height: 28px; padding: 0 14px; background: color-mix(in srgb, var(--fg) 8%, var(--bg)); border-radius: 8px 8px 0 0; color: var(--fg); font-size: 13px; }
 .mb .bar canvas { width: 18px; height: 16px; image-rendering: pixelated; }
 .mb .bar .cat { position: relative; display: grid; place-items: center; width: 30px; height: 22px; border-radius: 5px; background: color-mix(in srgb, var(--fg) 14%, transparent); }
@@ -177,8 +178,12 @@ footer { padding-block: 28px 48px; color: var(--muted); font: 13px var(--font-mo
 .mb .quit { background: #232A1C; color: #fff; min-width: 72px; }
 .mb .quit:disabled, .mb .force:disabled { opacity: .5; cursor: default; }
 
+.views { display: flex; justify-content: center; gap: 4px; width: max-content; max-width: 100%; margin: 0 auto 22px; padding: 4px; border: 1.5px solid var(--fg); border-radius: 999px; box-shadow: 3px 3px 0 var(--fg); background: var(--bg); }
+.views button { font: 600 13px var(--font-mono); color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer; white-space: nowrap; }
+.views button span { font-weight: 400; opacity: .7; margin-left: 4px; }
+.views button[aria-selected="true"] { background: var(--fg); color: var(--bg); }
 @media (max-width: 860px) {
-  .mbgrid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .mb { transform: none; }
   .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-bottom: 56px; }
   .tabs3, .strip { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -217,6 +222,11 @@ footer { padding-block: 28px 48px; color: var(--muted); font: 13px var(--font-mo
   </div>
 
   <div class="stage">
+    <div class="views" role="tablist" aria-label="Show kat as">
+      <button type="button" role="tab" id="vt-term" aria-selected="true" aria-controls="v-term">terminal <span>kat</span></button>
+      <button type="button" role="tab" id="vt-mb" aria-selected="false" aria-controls="mb" tabindex="-1">menu bar <span>kat ui</span></button>
+    </div>
+    <div id="v-term" role="tabpanel" aria-labelledby="vt-term">
     <div class="term" id="term" tabindex="0" role="application" aria-label="kat demo. Arrow keys move, space selects, enter quits, tab switches lists, r refreshes.">
       <div class="chrome"><i></i><i></i><i></i><span>kat — iTerm2</span></div>
       <div class="screen">
@@ -244,6 +254,30 @@ footer { padding-block: 28px 48px; color: var(--muted); font: 13px var(--font-mo
       <button type="button" data-k="Tab">tab</button>
       <button type="button" data-k="r">r</button>
     </div>
+    </div>
+  <div class="mb" id="mb" role="tabpanel" aria-labelledby="vt-mb" hidden aria-label="kat ui menu bar demo. Click a row to tick it.">
+    <div class="bar" aria-hidden="true"><span>⌁</span><span class="cat"><canvas id="mbicon" width="9" height="8"></canvas></span><span>Tue 9:41</span></div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="pop">
+      <div class="top">
+        <div class="win"><canvas class="kit" width="19" height="12" aria-hidden="true"></canvas><span class="status" id="mbstatus"></span></div>
+        <div class="right">
+          <div class="seg"><button type="button" aria-pressed="true">Apps 7</button><button type="button" aria-pressed="false" tabindex="-1">Ports 5</button></div>
+          <button type="button" class="refresh" aria-label="Refresh">↻</button>
+        </div>
+      </div>
+      <div class="lcd">
+        <div class="search">⌕ Filter apps</div>
+        <div id="mbrows"></div>
+      </div>
+      <div class="foot">
+        <span class="sw" aria-hidden="true"></span><span>Background <span class="n">31</span></span>
+        <span class="sp"></span>
+        <button type="button" class="force" id="mbforce">Force Quit…</button>
+        <button type="button" class="quit" id="mbquit">Quit</button>
+      </div>
+    </div>
+  </div>
   </div>
 </div></header>
 
@@ -278,10 +312,10 @@ com.apple.Music</div>
   </div>
 </div></section>
 
-<section id="menubar"><div class="wrap mbgrid">
-  <div>
+<section id="menubar"><div class="wrap">
+  <div class="mbtext">
     <h2>Or keep it in the menu bar</h2>
-    <p class="sub">Same apps, same ports, same locks. Run <code>kat ui</code> and a small pixel cat sits next to your clock. Click it, tick what you're done with, press Quit.</p>
+    <p class="sub">Same apps, same ports, same locks. Run <code>kat ui</code> and a small pixel cat sits next to your clock. Click it, tick what you're done with, press Quit. Switch the demo at the top to <a href="#top" id="try-mb">menu bar</a> to try it.</p>
     <ol>
       <li><b>No terminal needed.</b> <code>kat ui</code> returns straight away, so you can close the window. The cat stays.</li>
       <li><b>Starts when you sign in</b> with <code>brew services start kat</code>.</li>
@@ -289,30 +323,6 @@ com.apple.Music</div>
       <li><b>Right-click the cat</b> to sort, show background apps or locked ports, or edit your exclusions.</li>
     </ol>
     <div class="install"><code><span class="p">$</span> kat ui</code></div>
-  </div>
-
-  <div class="mb" id="mb" aria-label="kat ui menu bar demo. Click a row to tick it.">
-    <div class="bar" aria-hidden="true"><span>⌁</span><span class="cat"><canvas id="mbicon" width="9" height="8"></canvas></span><span>Tue 9:41</span></div>
-    <div class="arrow" aria-hidden="true"></div>
-    <div class="pop">
-      <div class="top">
-        <div class="win"><canvas class="kit" width="19" height="12" aria-hidden="true"></canvas><span class="status" id="mbstatus"></span></div>
-        <div class="right">
-          <div class="seg"><button type="button" aria-pressed="true">Apps 7</button><button type="button" aria-pressed="false" tabindex="-1">Ports 5</button></div>
-          <button type="button" class="refresh" aria-label="Refresh">↻</button>
-        </div>
-      </div>
-      <div class="lcd">
-        <div class="search">⌕ Filter apps</div>
-        <div id="mbrows"></div>
-      </div>
-      <div class="foot">
-        <span class="sw" aria-hidden="true"></span><span>Background <span class="n">31</span></span>
-        <span class="sp"></span>
-        <button type="button" class="force" id="mbforce">Force Quit…</button>
-        <button type="button" class="quit" id="mbquit">Quit</button>
-      </div>
-    </div>
   </div>
 </div></section>
 
@@ -530,6 +540,24 @@ $("mbforce").addEventListener("click", () => { $("mbstatus").textContent = "asks
   CAT.forEach((row, y) => [...row].forEach((c, x) => { if (c === "X") g.fillRect(x, y, 1, 1); }));
 })();
 mbRender();
+
+// Hero switch: the terminal demo or the menu bar popover.
+const views = [["vt-term", "v-term"], ["vt-mb", "mb"]];
+function showView(id) {
+  views.forEach(([tab, panel]) => {
+    const on = tab === id;
+    $(tab).setAttribute("aria-selected", on);
+    $(tab).tabIndex = on ? 0 : -1;
+    $(panel).hidden = !on;
+  });
+}
+views.forEach(([tab]) => $(tab).addEventListener("click", () => showView(tab)));
+$("try-mb").addEventListener("click", () => showView("vt-mb"));
+$("vt-term").parentElement.addEventListener("keydown", e => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const next = document.activeElement.id === "vt-term" ? "vt-mb" : "vt-term";
+  showView(next); $(next).focus(); e.preventDefault();
+});
 </script>
 </body>
 </html>
