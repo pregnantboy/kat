@@ -178,6 +178,7 @@ fn render() {
         }
 
         describe_rows(v);
+        paint_frame(v, mtm);
         v.board.setNeedsDisplay(true);
         v.rows.setNeedsDisplay(true);
         v.sheet.setNeedsDisplay(true);
@@ -258,7 +259,9 @@ fn paint_frame(v: &Views, mtm: MainThreadMarker) {
     if ours {
         return;
     }
-    let backdrop = draw::Backdrop::new(mtm, frame.bounds());
+    // Far larger than the popover: switching tabs resizes the popover, sometimes after we've drawn,
+    // and a backdrop sized to the old frame left a grey strip. The frame view clips it to the popover's shape.
+    let backdrop = draw::Backdrop::new(mtm, rect(-2000.0, -2000.0, 6000.0, 6000.0));
     backdrop.setAutoresizingMask(
         NSAutoresizingMaskOptions::ViewWidthSizable | NSAutoresizingMaskOptions::ViewHeightSizable,
     );
