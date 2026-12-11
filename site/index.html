@@ -141,7 +141,7 @@ footer { padding-block: 28px 48px; color: var(--muted); font: 13px var(--font-mo
 .mb .bar canvas { width: 18px; height: 16px; image-rendering: pixelated; }
 .mb .bar .cat { position: relative; display: grid; place-items: center; width: 30px; height: 22px; border-radius: 5px; background: color-mix(in srgb, var(--fg) 14%, transparent); }
 .mb .arrow { width: 0; height: 0; border: 9px solid transparent; border-bottom-color: var(--shell); margin: 2px 18px 0 auto; }
-.mb .pop { background: var(--shell); border-radius: 14px; padding: 10px 6px 0; box-shadow: 0 18px 40px rgba(42,26,18,.22); }
+.mb .pop { position: relative; background: var(--shell); border-radius: 14px; padding: 10px 6px 0; box-shadow: 0 18px 40px rgba(42,26,18,.22); }
 .mb .top { display: flex; gap: 12px; padding: 0 6px 10px; }
 .mb .win { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; background: var(--lcd); border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 8px; padding: 10px; }
 .mb .win canvas { width: 76px; height: 48px; image-rendering: pixelated; flex-shrink: 0; }
@@ -152,7 +152,7 @@ footer { padding-block: 28px 48px; color: var(--muted); font: 13px var(--font-mo
 .mb .seg button[aria-pressed="true"] { background: var(--ink); color: var(--lcd); }
 .mb .refresh { font: inherit; width: 34px; height: 26px; border: 0; border-radius: 6px; background: color-mix(in srgb, var(--shell-text) 12%, transparent); color: var(--shell-text); }
 .mb .lcd { background: var(--lcd); border-radius: 10px; padding: 8px 0; }
-.mb .search { margin: 0 8px 6px; padding: 5px 10px; border-radius: 7px; background: color-mix(in srgb, #fff 70%, var(--lcd)); color: color-mix(in srgb, var(--ink) 55%, transparent); }
+.mb .search { display: block; width: calc(100% - 16px); font: inherit; border: 0; outline-offset: 1px; margin: 0 8px 6px; padding: 5px 10px; border-radius: 7px; color: var(--ink); background: color-mix(in srgb, #fff 70%, var(--lcd)); color: color-mix(in srgb, var(--ink) 55%, transparent); }
 :root[data-theme="dark"] .mb .search { background: color-mix(in srgb, #000 30%, var(--lcd)); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mb .search { background: color-mix(in srgb, #000 30%, var(--lcd)); } }
 .mb .r { display: grid; grid-template-columns: 20px 20px minmax(0, 1fr) auto 58px; align-items: center; gap: 8px; height: 30px; margin: 0 4px; padding: 0 8px; border-radius: 5px; cursor: pointer; }
@@ -169,8 +169,26 @@ footer { padding-block: 28px 48px; color: var(--muted); font: 13px var(--font-mo
 .mb .segs i.off { opacity: .14; }
 .mb .sz { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
 .mb .foot { display: flex; align-items: center; gap: 8px; padding: 12px 6px 12px; color: var(--shell-text); }
-.mb .sw { width: 38px; height: 22px; border-radius: 11px; background: color-mix(in srgb, var(--shell-text) 18%, transparent); position: relative; flex-shrink: 0; }
+.mb .sw { border: 0; padding: 0; cursor: pointer; width: 38px; height: 22px; border-radius: 11px; background: color-mix(in srgb, var(--shell-text) 18%, transparent); position: relative; flex-shrink: 0; }
 .mb .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+.mb .sw[aria-checked="true"] { background: var(--ink); }
+.mb .sw[aria-checked="true"]::after { left: 18px; }
+.mb .r.gone { cursor: default; color: var(--ink2); font: 13px var(--font-mono); white-space: pre; overflow: hidden; }
+.mb .r .pend { color: var(--ink2); font-style: italic; }
+.mb .r.cur .pend { color: inherit; }
+.mb .port { font-weight: 600; font-variant-numeric: tabular-nums; margin-right: 8px; }
+.mb .empty { padding: 18px; text-align: center; color: var(--ink2); }
+.mb #mbrows { min-height: 60px; }
+.mb .sheet { position: absolute; inset: 0; border-radius: 14px; background: color-mix(in srgb, var(--shell) 92%, transparent); display: grid; place-items: center; padding: 16px; }
+.mb .sheet[hidden] { display: none; }
+.mb .card { width: 100%; background: var(--lcd); border: 1.5px solid var(--danger); border-radius: 10px; padding: 16px 18px; }
+.mb .card b { color: var(--danger); font-size: 15px; }
+.mb .card p { margin: 6px 0 10px; }
+.mb .card ul { margin: 0 0 14px; padding-left: 8px; list-style: none; color: var(--ink2); }
+.mb .acts { display: flex; justify-content: flex-end; gap: 8px; }
+.mb .acts button { font: inherit; border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+.mb #mbno { background: color-mix(in srgb, var(--ink) 12%, transparent); color: var(--ink); }
+.mb #mbyes { background: #B3261E; color: #fff; }
 .mb .foot .n { font-weight: 500; font-variant-numeric: tabular-nums; }
 .mb .foot .sp { flex: 1; }
 .mb .foot button { font: inherit; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
@@ -255,28 +273,36 @@ footer { padding-block: 28px 48px; color: var(--muted); font: 13px var(--font-mo
       <button type="button" data-k="r">r</button>
     </div>
     </div>
-  <div class="mb" id="mb" role="tabpanel" aria-labelledby="vt-mb" hidden aria-label="kat ui menu bar demo. Click a row to tick it.">
+  <div class="mb" id="mb" role="tabpanel" aria-labelledby="vt-mb" hidden aria-label="kat ui menu bar demo">
     <div class="bar" aria-hidden="true"><span>⌁</span><span class="cat"><canvas id="mbicon" width="9" height="8"></canvas></span><span>Tue 9:41</span></div>
     <div class="arrow" aria-hidden="true"></div>
     <div class="pop">
       <div class="top">
-        <div class="win"><canvas class="kit" width="19" height="12" aria-hidden="true"></canvas><span class="status" id="mbstatus"></span></div>
+        <div class="win"><canvas class="kit" width="19" height="12" aria-hidden="true"></canvas><span class="status" id="mbstatus" aria-live="polite"></span></div>
         <div class="right">
-          <div class="seg"><button type="button" aria-pressed="true">Apps 7</button><button type="button" aria-pressed="false" tabindex="-1">Ports 5</button></div>
-          <button type="button" class="refresh" aria-label="Refresh">↻</button>
+          <div class="seg" role="group" aria-label="List"><button type="button" id="mbtab-apps" aria-pressed="true"></button><button type="button" id="mbtab-ports" aria-pressed="false"></button></div>
+          <button type="button" class="refresh" id="mbrefresh" aria-label="Refresh" title="Refresh">↻</button>
         </div>
       </div>
       <div class="lcd">
-        <div class="search">⌕ Filter apps</div>
+        <input class="search" id="mbfilter" type="search" placeholder="Filter apps" aria-label="Filter" autocomplete="off" spellcheck="false">
         <div id="mbrows"></div>
       </div>
       <div class="foot">
-        <span class="sw" aria-hidden="true"></span><span>Background <span class="n">31</span></span>
+        <button type="button" class="sw" id="mbswitch" role="switch" aria-checked="false"></button><span id="mbswlabel"></span>
         <span class="sp"></span>
         <button type="button" class="force" id="mbforce">Force Quit…</button>
         <button type="button" class="quit" id="mbquit">Quit</button>
       </div>
+      <div class="sheet" id="mbsheet" hidden>
+        <div class="card" role="alertdialog" aria-labelledby="mbq" aria-describedby="mbd">
+          <b id="mbq"></b><p id="mbd"></p><ul id="mbnames"></ul>
+          <div class="acts"><button type="button" id="mbno">Cancel</button><button type="button" id="mbyes"></button></div>
+        </div>
+      </div>
     </div>
+    <div class="hint">↑ tick rows and press Quit, or try Ports, the filter and Force Quit…</div>
+  </div>
   </div>
   </div>
 </div></header>
@@ -395,7 +421,8 @@ const PORTS = () => [
   { pid: 52, port: 7000, name: "AirPlay", dir: "", proc: "ControlCe…", lock: "system" },
 ];
 const st = { tab: "apps", apps: APPS(), ports: PORTS(), cur: { apps: 0, ports: 0 }, sel: { apps: new Set(), ports: new Set() }, pending: new Map(), gone: new Map(), toast: null };
-const quitting = () => st.pending.size > 0;
+// The kitten bats while either demo has something quitting.
+const quitting = () => st.pending.size > 0 || (!!mbs && mbs.pending.size > 0);
 const list = () => st[st.tab];
 
 const fmt = b => b >= 1024 ** 3 ? (b / 1024 ** 3).toFixed(1) + " GB" : Math.round(b / 1024 ** 2) + " MB";
@@ -498,40 +525,157 @@ let last = "";
   const p = pose();
   if (p !== last) { kits.forEach(cv => paint(cv, S[p])); last = p; }
   if (st.gone.size || st.pending.size || st.toast) render();
+  if (mbs && (mbBusy() || mbs.warn)) { mbRender(); if (mbs.warn && performance.now() - mbs.warn.t >= 3000) mbs.warn = null; }
   requestAnimationFrame(loop);
 })();
 render();
-// Menu bar demo: the kat ui popover. Clicking a row ticks it, like the real one's checkbox.
-const MB = [
-  { name: "Slack", mem: 1.4e9, c: "#4A154B", l: "S" },
-  { name: "Google Chrome", mem: 1.1e9, c: "#1A73E8", l: "C" },
-  { name: "Xcode", mem: 860e6, c: "#147EFB", l: "X" },
-  { name: "Spotify", mem: 512e6, c: "#1DB954", l: "S" },
-  { name: "zoom.us", mem: 344e6, c: "#2D8CFF", l: "Z" },
-  { name: "Finder", mem: 188e6, c: "#5AA9F5", l: "F", lock: "excluded" },
+// Menu bar demo: the kat ui popover, working like the real one. Pids and numbers are made up.
+// Sorted by memory, as kat ui sorts them.
+const MB_APPS = () => [
+  { pid: 811, name: "Slack", mem: 1.4e9, c: "#4A154B", l: "S" },
+  { pid: 402, name: "Google Chrome", mem: 1.1e9, c: "#1A73E8", l: "C" },
+  { pid: 977, name: "Xcode", mem: 860e6, c: "#147EFB", l: "X" },
+  { pid: 1203, name: "Spotify", mem: 512e6, c: "#1DB954", l: "S" },
+  { pid: 330, name: "zoom.us", mem: 344e6, c: "#2D8CFF", l: "Z" },
+  { pid: 61, name: "Finder", mem: 188e6, c: "#5AA9F5", l: "F", lock: "excluded" },
+  { pid: 1410, name: "Rectangle", mem: 96e6, c: "#6B5BD6", l: "R", kind: "menu bar", bg: true },
+  { pid: 1502, name: "Dropbox", mem: 210e6, c: "#0061FE", l: "D", kind: "menu bar", bg: true },
+  { pid: 98, name: "loginwindow", mem: 64e6, c: "#8E8E93", l: "L", lock: "system", bg: true },
+].sort((a, b) => b.mem - a.mem);
+const MB_PORTS = () => [
+  { pid: 48211, port: 3000, name: "next dev", detail: "~/code/shop", c: "#232A1C", l: "N" },
+  { pid: 51022, port: 5173, name: "vite", detail: "~/code/blog", c: "#646CFF", l: "V" },
+  { pid: 50110, port: 8765, name: "http.server", detail: "~/Downloads", c: "#3776AB", l: "P" },
+  { pid: 701, port: 5432, name: "postgres", detail: "docker", c: "#336791", l: "O", lock: "docker" },
+  { pid: 52, port: 7000, name: "AirPlay", detail: "system", c: "#8E8E93", l: "A", lock: "system" },
 ];
-const mbSel = new Set([0]);
-let mbCur = 1;
-function mbRender() {
-  const max = Math.max(...MB.map(a => a.mem));
-  $("mbrows").innerHTML = MB.map((a, i) => {
-    const n = Math.min(10, Math.ceil(a.mem * 10 / max));
-    const segs = Array.from({ length: 10 }, (_, k) => `<i${k < n ? "" : ' class="off"'}></i>`).join("");
-    const cls = "r" + (i === mbCur ? " cur" : "") + (mbSel.has(i) ? " sel" : "") + (a.lock ? " lock" : "");
-    const box = a.lock ? '<span aria-hidden="true">🔒</span>' : '<span class="chk" aria-hidden="true"></span>';
-    return `<div class="${cls}" data-mb="${i}" role="checkbox" aria-checked="${mbSel.has(i)}" aria-disabled="${!!a.lock}" tabindex="${a.lock ? -1 : 0}">${box}<span class="ic" style="background:${a.c}">${a.l}</span><span class="nm">${esc(a.name)}${a.lock ? `<small>${a.lock}</small>` : ""}</span><span class="segs" aria-hidden="true">${segs}</span><span class="sz">${fmt(a.mem)}</span></div>`;
-  }).join("");
-  const picked = [...mbSel].map(i => MB[i]);
-  $("mbstatus").textContent = picked.length ? `eyeing ${fmt(picked.reduce((t, a) => t + a.mem, 0))}` : `${MB.length} apps · ${fmt(MB.reduce((t, a) => t + a.mem, 0))}`;
-  $("mbquit").textContent = picked.length ? `Quit ${picked.length}` : "Quit";
-  const can = picked.length > 0 || !MB[mbCur]?.lock;
-  $("mbquit").disabled = $("mbforce").disabled = !can;
+var mbs = { tab: "apps", apps: MB_APPS(), ports: MB_PORTS(), sel: { apps: new Set([811]), ports: new Set() }, cur: { apps: 1, ports: 0 },
+  pending: new Map(), gone: new Map(), filter: "", bg: false, locked: false, sheet: null, warn: null };
+function mbBusy() { return !!mbs && (mbs.pending.size > 0 || mbs.gone.size > 0); }
+// The rows the current tab shows: the filter, then background apps or locked ports only when switched on.
+function mbVisible() {
+  const f = mbs.filter.toLowerCase();
+  return mbs[mbs.tab].filter(r => (mbs.tab === "apps" ? (mbs.bg || !r.bg) : (mbs.locked || !r.lock))
+    && (r.name.toLowerCase().includes(f) || String(r.port ?? "").includes(f) || (r.detail ?? "").toLowerCase().includes(f)));
 }
-function mbToggle(i) { if (MB[i].lock) return; mbCur = i; mbSel.has(i) ? mbSel.delete(i) : mbSel.add(i); mbRender(); }
+// Like model::pick_targets: ticked rows, else the highlighted one; locked, pending and gone rows are dropped.
+function mbTargets() {
+  const rows = mbVisible(), sel = mbs.sel[mbs.tab];
+  let t = rows.filter(r => sel.has(r.pid));
+  if (!sel.size && rows[mbs.cur[mbs.tab]]) t = [rows[mbs.cur[mbs.tab]]];
+  const seen = new Set();
+  return t.filter(r => !r.lock && !mbs.pending.has(r.pid) && !mbs.gone.has(r.pid) && !seen.has(r.pid) && seen.add(r.pid));
+}
+function mbStatus() {
+  if (mbs.warn && performance.now() - mbs.warn.t < 3000) return mbs.warn.msg;
+  const pend = [...mbs.pending.keys()].map(pid => mbs.apps.find(a => a.pid === pid)?.name ?? ":" + mbs.ports.find(p => p.pid === pid)?.port);
+  if (pend.length) return `${mbs.tab === "apps" ? "quitting" : "stopping"} ${pend[0]}${pend.length > 1 ? ` +${pend.length - 1}` : ""}`;
+  const rows = mbVisible(), picked = rows.filter(r => mbs.sel[mbs.tab].has(r.pid));
+  if (mbs.tab === "ports") return picked.length ? `eyeing ${picked.length} port${picked.length > 1 ? "s" : ""}` : `${rows.length} port${rows.length === 1 ? "" : "s"}`;
+  return picked.length ? `eyeing ${fmt(picked.reduce((t, a) => t + a.mem, 0))}` : `${rows.length} app${rows.length === 1 ? "" : "s"} · ${fmt(rows.reduce((t, a) => t + a.mem, 0))}`;
+}
+function mbRender() {
+  const tab = mbs.tab, rows = mbVisible(), sel = mbs.sel[tab];
+  mbs.cur[tab] = Math.min(mbs.cur[tab], Math.max(0, rows.length - 1));
+  const max = Math.max(1, ...rows.map(a => a.mem ?? 0));
+  $("mbrows").innerHTML = rows.map((r, i) => {
+    const g = mbs.gone.get(r.pid);
+    if (g != null) {
+      const d = puff(`  ${r.name}  ${r.port ?? fmt(r.mem)}  ${"█".repeat(12)}`, performance.now() - g) ?? "";
+      return `<div class="r gone" aria-hidden="true">${esc(d)}</div>`;
+    }
+    const pend = mbs.pending.has(r.pid);
+    const cls = "r" + (i === mbs.cur[tab] ? " cur" : "") + (sel.has(r.pid) ? " sel" : "") + (r.lock ? " lock" : "");
+    const box = r.lock ? '<span aria-hidden="true">🔒</span>' : '<span class="chk" aria-hidden="true"></span>';
+    const note = pend ? `<small class="pend">${tab === "apps" ? "quitting…" : "stopping…"}</small>` : (r.lock || r.kind || (tab === "ports" ? r.detail : "")) ? `<small>${esc(r.lock || r.kind || r.detail)}</small>` : "";
+    const port = tab === "ports" ? `<span class="port">:${r.port}</span>` : "";
+    const n = tab === "apps" ? Math.min(10, Math.ceil(r.mem * 10 / max)) : 0;
+    const segs = tab === "apps" ? Array.from({ length: 10 }, (_, k) => `<i${k < n ? "" : ' class="off"'}></i>`).join("") : "";
+    const fig = tab === "apps" ? fmt(r.mem) : String(r.pid);
+    const label = `${tab === "ports" ? `port ${r.port}, ` : ""}${r.name}, ${fig}${r.lock ? ", locked" : ""}`;
+    return `<div class="${cls}" data-mb="${i}" role="checkbox" aria-checked="${sel.has(r.pid)}" aria-disabled="${!!r.lock}" aria-label="${esc(label)}" tabindex="${r.lock ? -1 : 0}">${box}<span class="ic" style="background:${r.c}">${r.l}</span><span class="nm">${port}${esc(r.name)}${note}</span><span class="segs" aria-hidden="true">${segs}</span><span class="sz">${fig}</span></div>`;
+  }).join("") || `<div class="empty">${mbs.filter ? (tab === "apps" ? "No apps match" : "No listening ports match") : (tab === "apps" ? "Nothing left to quit. Press ↻." : "No listening ports. Press ↻.")}</div>`;
+  const count = t => mbs[t].filter(r => t === "apps" ? (mbs.bg || !r.bg) : (mbs.locked || !r.lock)).length;
+  $("mbtab-apps").textContent = `Apps ${count("apps")}`;
+  $("mbtab-ports").textContent = `Ports ${count("ports")}`;
+  $("mbtab-apps").setAttribute("aria-pressed", tab === "apps");
+  $("mbtab-ports").setAttribute("aria-pressed", tab === "ports");
+  $("mbfilter").placeholder = tab === "apps" ? "Filter apps" : "Filter ports";
+  $("mbstatus").textContent = mbStatus();
+  const hidden = tab === "apps" ? mbs.apps.filter(r => r.bg).length : mbs.ports.filter(r => r.lock).length;
+  $("mbswitch").setAttribute("aria-checked", tab === "apps" ? mbs.bg : mbs.locked);
+  $("mbswitch").setAttribute("aria-label", tab === "apps" ? "Show background apps" : "Show locked ports");
+  $("mbswlabel").innerHTML = `${tab === "apps" ? "Background" : "Locked"} <span class="n">${hidden}</span>`;
+  const t = mbTargets(), ticked = sel.size > 0;
+  $("mbquit").textContent = (tab === "apps" ? "Quit" : "Stop") + (ticked && t.length ? ` ${t.length}` : "");
+  $("mbforce").textContent = tab === "apps" ? "Force Quit…" : "Kill…";
+  $("mbquit").disabled = $("mbforce").disabled = !t.length;
+  $("mbsheet").hidden = !mbs.sheet;
+}
+function mbWarn(msg) { mbs.warn = { msg, t: performance.now() }; }
+function mbSend(targets, force) {
+  const tab = mbs.tab;
+  swatAt = performance.now();
+  mbs.sel[tab].clear();
+  targets.forEach((r, k) => {
+    mbs.pending.set(r.pid, tab);
+    // A polite quit of Xcode "waits on a save dialog", like the real "still open" case.
+    if (!force && r.name === "Xcode") { setTimeout(() => { mbs.pending.delete(r.pid); mbWarn("Xcode still open (save dialog?)"); mbRender(); }, 2200); return; }
+    setTimeout(() => {
+      mbs.pending.delete(r.pid); mbs.gone.set(r.pid, performance.now()); happyAt = performance.now();
+      setTimeout(() => { mbs.gone.delete(r.pid); mbs[tab] = mbs[tab].filter(x => x.pid !== r.pid); mbRender(); }, 460);
+    }, (force ? 250 : 700) + k * 220);
+  });
+  mbRender();
+}
+function mbQuit() { const t = mbTargets(); if (t.length) mbSend(t, false); }
+function mbForce() { const t = mbTargets(); if (t.length) { mbs.sheet = t; showSheet(); } }
+function showSheet() {
+  const t = mbs.sheet, n = t.length, apps = mbs.tab === "apps";
+  $("mbq").textContent = apps ? `Force quit ${n} app${n > 1 ? "s" : ""}?` : `Kill ${n} process${n > 1 ? "es" : ""}?`;
+  $("mbd").textContent = apps ? "Unsaved work is lost." : n > 1 ? "They stop immediately." : "It stops immediately.";
+  $("mbnames").innerHTML = t.slice(0, 8).map(r => `<li>${esc(apps ? r.name : `:${r.port} ${r.name}`)}</li>`).join("") + (n > 8 ? `<li>+${n - 8} more</li>` : "");
+  $("mbyes").textContent = apps ? "Force Quit" : "Kill";
+  mbRender();
+  $("mbno").focus();
+}
+function mbCloseSheet(yes) {
+  const t = mbs.sheet; mbs.sheet = null;
+  // Re-checked, like confirm_yes: anything that has since gone or locked is dropped.
+  const live = (t ?? []).filter(r => mbs[mbs.tab].some(x => x.pid === r.pid) && !mbs.pending.has(r.pid));
+  if (yes && live.length) mbSend(live, true); else mbRender();
+  $("mbfilter").focus({ preventScroll: true });
+}
+function mbTab(tab) { if (mbs.tab !== tab) { mbs.tab = tab; mbs.filter = ""; $("mbfilter").value = ""; } mbRender(); }
+function mbToggle(i) {
+  const r = mbVisible()[i]; if (!r || mbs.gone.has(r.pid)) return;
+  mbs.cur[mbs.tab] = i;
+  if (r.lock) { mbWarn(`${r.name} can't be selected`); return mbRender(); }
+  const sel = mbs.sel[mbs.tab]; sel.has(r.pid) ? sel.delete(r.pid) : sel.add(r.pid);
+  mbRender();
+}
 $("mbrows").addEventListener("click", e => { const r = e.target.closest("[data-mb]"); if (r) mbToggle(+r.dataset.mb); });
-$("mbrows").addEventListener("keydown", e => { const r = e.target.closest("[data-mb]"); if (r && (e.key === " " || e.key === "Enter")) { e.preventDefault(); mbToggle(+r.dataset.mb); } });
-$("mbquit").addEventListener("click", () => { swatAt = performance.now(); $("mbstatus").textContent = "quitting…"; });
-$("mbforce").addEventListener("click", () => { $("mbstatus").textContent = "asks first, in red"; });
+$("mbrows").addEventListener("keydown", e => { const r = e.target.closest("[data-mb]"); if (r && e.key === " ") { e.preventDefault(); mbToggle(+r.dataset.mb); } });
+$("mbtab-apps").addEventListener("click", () => mbTab("apps"));
+$("mbtab-ports").addEventListener("click", () => mbTab("ports"));
+$("mbfilter").addEventListener("input", e => { mbs.filter = e.target.value; mbRender(); });
+// Like the real filter field: arrows move the highlight, Return quits or stops, Esc clears.
+$("mbfilter").addEventListener("keydown", e => {
+  const n = mbVisible().length, tab = mbs.tab;
+  if (e.key === "ArrowDown") mbs.cur[tab] = Math.min(n - 1, mbs.cur[tab] + 1);
+  else if (e.key === "ArrowUp") mbs.cur[tab] = Math.max(0, mbs.cur[tab] - 1);
+  else if (e.key === "Enter") mbQuit();
+  else if (e.key === "Escape" && mbs.filter) { mbs.filter = ""; e.target.value = ""; }
+  else return;
+  e.preventDefault(); mbRender();
+});
+$("mbswitch").addEventListener("click", () => { if (mbs.tab === "apps") mbs.bg = !mbs.bg; else mbs.locked = !mbs.locked; mbRender(); });
+$("mbrefresh").addEventListener("click", () => { if (mbBusy()) return; mbs[mbs.tab] = mbs.tab === "apps" ? MB_APPS() : MB_PORTS(); mbs.sel[mbs.tab].clear(); mbRender(); });
+$("mbquit").addEventListener("click", mbQuit);
+$("mbforce").addEventListener("click", mbForce);
+$("mbno").addEventListener("click", () => mbCloseSheet(false));
+$("mbyes").addEventListener("click", () => mbCloseSheet(true));
+$("mbsheet").addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); mbCloseSheet(false); } });
 (function mbIcon() {
   // The status item's 9×8 pixel cat head (src/menubar/draw.rs), drawn in the page's text colour.
   const CAT = ["X.......X", "XX.....XX", "XXXXXXXXX", "XX.XXX.XX", "XX.XXX.XX", "XXXX.XXXX", "XXXXXXXXX", ".XXXXXXX."];
