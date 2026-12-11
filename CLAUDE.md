@@ -32,6 +32,8 @@ A suffix such as `v0.2.0-beta.1` makes a GitHub prerelease and skips the Homebre
 
 If `publish-homebrew-formula` fails with an auth error, the `HOMEBREW_TAP_TOKEN` secret on `pregnantboy/kat` is missing or expired. It's a fine-grained token with Contents read and write on `homebrew-tap` only. The user has to create it and run `gh secret set HOMEBREW_TAP_TOKEN -R pregnantboy/kat`. Then re-run the failed jobs with `gh run rerun <id> --failed`.
 
+The menu bar formula additions are staged but not switched on. dist can't put a `service` block or `caveats` in the formula, so `.github/workflows/publish-homebrew.yml` (a custom publish job) copies dist's Homebrew publish and runs `.github/scripts/patch-formula.py` to add `.github/homebrew/extras.rb` (`brew services` runs `kat ui`; the caveats explain `kat ui` and `brew services start|restart kat`) before pushing to the tap. Turn it on only in the release that ships `kat ui`: in `dist-workspace.toml` set `publish-jobs = ["./publish-homebrew"]` (replacing `"homebrew"`), run `dist generate`, and check that the new `release.yml` passes `secrets: inherit` to the job, since it needs `HOMEBREW_TAP_TOKEN`.
+
 Release config lives in `dist-workspace.toml`. After editing it, run `dist generate` (cargo must be on PATH) to regenerate the workflow, and never hand-edit `release.yml`. Keep `targets` macOS-only, because AppKit doesn't build elsewhere. `dist init -y` ignores `-t` and re-adds Linux and Windows targets.
 
 Commits in this repo use `hello@pboy.dev` (set in the repo's local git config). Don't commit with the work email.
