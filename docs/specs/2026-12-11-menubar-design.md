@@ -29,10 +29,10 @@
 
 400 pt wide. Its height follows the rows, up to 70% of the screen, after which the table scrolls.
 
-1. **Header (ginger shell, 92 pt).** Left: an inset LCD window with the full-colour kitten (the 19×12 sprite from `kitten.rs` at 4 pt per pixel) and one line of status in the pixel face. Right: the Apps / Ports segmented control with counts, and a refresh button.
+1. **Header (ginger shell, 92 pt).** Left: an inset LCD window with the full-colour kitten (the 19×12 sprite from `kitten.rs` at 4 pt per pixel) and one line of status. Right: the Apps / Ports segmented control with counts, and a refresh button.
 2. **LCD body.** A search field ("Filter apps" / "Filter ports"), then the rows.
-   - Apps row: checkbox, app icon, name, badge (`excluded`, `system`, `menu bar`, `helper`, `quitting…`), a 10-segment memory bar scaled to the largest visible row, and the size in the pixel face.
-   - Ports row: checkbox, icon when the port belongs to an app bundle, `:port` in the pixel face, the readable name, the project or badge, and the pid.
+   - Apps row: checkbox, app icon, name, badge (`excluded`, `system`, `menu bar`, `helper`, `quitting…`), a 10-segment memory bar scaled to the largest visible row, and the size.
+   - Ports row: checkbox, icon when the port belongs to an app bundle, `:port`, the readable name, the project or badge, and the pid.
    - Locked rows have a lock where the checkbox would be, and dim ink. Clicking a row moves the cursor; clicking the checkbox toggles selection. The cursor row is drawn LCD-inverted.
    - A pending row shows `quitting…` or `stopping…` in the status line colour. A gone row breaks into pixel dust over `kitten::PUFF_FOR`, then drops out at the next refresh.
    - Nothing matches the filter: "No apps match" / "No listening ports match".
@@ -41,7 +41,7 @@
 
 ## Status line
 
-In the pixel face under the kitten:
+Beside the kitten:
 
 - something pending: `quitting Slack` or `stopping :8765` (first label, then `+N`)
 - a selection: `eyeing 1.9 GB` on Apps, `eyeing 2 ports` on Ports
@@ -64,7 +64,9 @@ Tokens live in `menubar::view::Palette`, one set for light and one for dark, fol
 | ink secondary | #4A5538 | #9DAA84 |
 | danger | #B3261E | #FF8A80 |
 
-Numbers use Pixelify Sans (OFL), embedded with `include_bytes!` and registered at runtime. If that fails they fall back to the system monospaced digits. Names use the system font.
+Numbers (memory, ports, pids, counts, the status line) use the system font with fixed-width digits, medium weight, so columns line up. Names use the regular system font. An earlier build used the Pixelify Sans pixel font for numbers; it was hard to read at these sizes and was dropped.
+
+The list scrolls freely. Only the arrow keys scroll it to the cursor; redraws from the timer leave the scroll position alone.
 
 ## Timing
 

@@ -17,7 +17,7 @@ Constraints: standard controls only (segmented tabs, search field, checkboxes, s
 
 THESIS: kat is a pocket pet that keeps your Mac tidy. The popover is the pet's handheld: a ginger plastic shell around an LCD screen where the work happens. It refuses the stock grey macOS popover with one blue accent.
 
-OWN-WORLD: ginger shell (#E9823A light, #7A3A14 dark) holds header and footer; the list sits on an LCD field (#DCE3C8 light, #263022 dark) inked in olive-black (#232A1C) or pale LCD green (#D6E4B4). Pixel face (Pixelify Sans) only for numbers: ports, memory, counts. Names in the system face. Memory is a 10-segment LCD bar. The cursor row is LCD-inverted. Destructive actions use a plain red ink (#B3261E) and plain words, never the kitten.
+OWN-WORLD: ginger shell (#E9823A light, #7A3A14 dark) holds header and footer; the list sits on an LCD field (#DCE3C8 light, #263022 dark) inked in olive-black (#232A1C) or pale LCD green (#D6E4B4). Numbers (ports, memory, counts) in the system face with fixed-width digits, medium weight; the pixel face was dropped as illegible at popover sizes. Names in the system face. Memory is a 10-segment LCD bar. The cursor row is LCD-inverted. Destructive actions use a plain red ink (#B3261E) and plain words, never the kitten.
 
 STORY: the visitor glances, sees what is heavy or holding a port, ticks rows, quits. The kitten watches the selection and swats when the quit goes out; dead rows dissolve into pixel dust.
 

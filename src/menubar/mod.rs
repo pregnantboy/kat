@@ -7,7 +7,7 @@
 mod draw;
 pub mod view;
 
-use std::cell::{OnceCell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::HashMap;
 use std::fs::File;
 use std::os::fd::AsRawFd;
@@ -36,7 +36,6 @@ use draw::{Board, Rows, Sheet, WIDTH};
 use view::{Footer, Header, Row};
 
 const OPEN_NOTIFICATION: &str = "dev.pboy.kat.open";
-const PIXEL_FONT: &[u8] = include_bytes!("../../assets/PixelifySans.ttf");
 /// The timer's period. Idle redraws happen every third tick; a closed popover only checks pending quits.
 const TICK_SECS: f64 = 0.08;
 
@@ -75,6 +74,8 @@ thread_local! {
     static SNAP: RefCell<Option<Snap>> = const { RefCell::new(None) };
     static VIEWS: OnceCell<Views> = const { OnceCell::new() };
     static TICKS: RefCell<u64> = const { RefCell::new(0) };
+    /// Set by the arrow keys, so only they scroll the list to the cursor. Other redraws leave the scroll alone.
+    static SCROLL_TO_CURSOR: Cell<bool> = const { Cell::new(false) };
     static CLOSED_AT: RefCell<Option<Instant>> = const { RefCell::new(None) };
 }
 
@@ -148,7 +149,7 @@ fn render() {
         v.scroll.setFrame(rect(draw::INSET, draw::list_top(), WIDTH - 2.0 * draw::INSET, list_h));
         let doc_h = (rows_len as f64 * draw::ROW_H).max(list_h);
         v.rows.setFrameSize(NSSize::new(WIDTH - 2.0 * draw::INSET, doc_h));
-        if let Some(i) = cursor {
+        if let Some(i) = cursor.filter(|_| SCROLL_TO_CURSOR.with(|f| f.replace(false))) {
             v.rows.scrollRectToVisible(rect(0.0, i as f64 * draw::ROW_H, 10.0, draw::ROW_H));
         }
 
@@ -456,6 +457,7 @@ define_class!(
             })
             .unwrap_or(false);
             if handled {
+                SCROLL_TO_CURSOR.with(|f| f.set(true));
                 render();
             }
             handled
@@ -633,25 +635,6 @@ fn build(mtm: MainThreadMarker) -> Views {
     }
 }
 
-/// Registers the embedded pixel font for this process. Falls back to system digits if it fails.
-fn register_font() {
-    #[link(name = "CoreText", kind = "framework")]
-    unsafe extern "C" {
-        fn CTFontManagerRegisterFontsForURL(url: *const AnyObject, scope: u32, error: *mut *mut AnyObject) -> bool;
-    }
-    let Some(dir) = cache_dir() else { return };
-    let path = dir.join("PixelifySans.ttf");
-    if std::fs::read(&path).ok().as_deref() != Some(PIXEL_FONT) && std::fs::write(&path, PIXEL_FONT).is_err() {
-        return;
-    }
-    let url = objc2_foundation::NSURL::fileURLWithPath(&ns(&path.to_string_lossy()));
-    const PROCESS_SCOPE: u32 = 1;
-    unsafe {
-        let url: &AnyObject = url.as_ref();
-        CTFontManagerRegisterFontsForURL(url, PROCESS_SCOPE, std::ptr::null_mut());
-    }
-}
-
 fn cache_dir() -> Option<PathBuf> {
     let dir = PathBuf::from(std::env::var_os("HOME")?).join("Library/Caches/kat");
     std::fs::create_dir_all(&dir).ok()?;
@@ -700,7 +683,6 @@ pub fn run(foreground: bool) -> std::io::Result<()> {
         return Err(std::io::Error::other("kat ui must run on the main thread"));
     };
     apps::PUMP.store(false, std::sync::atomic::Ordering::Relaxed);
-    register_font();
 
     let (excluded, warning) = config::load();
     // Nothing launched us from a terminal, so there's no "this terminal" to protect.

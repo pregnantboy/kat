@@ -5,7 +5,7 @@ use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
 use objc2::{define_class, msg_send, AnyThread, MainThreadMarker, MainThreadOnly};
 use objc2_app_kit::{
-    NSAppearanceCustomization, NSBezierPath, NSColor, NSEvent, NSFont, NSFontAttributeName, NSFontWeightRegular, NSForegroundColorAttributeName,
+    NSAppearanceCustomization, NSBezierPath, NSColor, NSEvent, NSFont, NSFontAttributeName, NSFontWeightMedium, NSForegroundColorAttributeName,
     NSImage, NSResponder, NSStringDrawing, NSView,
 };
 use objc2_foundation::{NSDictionary, NSPoint, NSRect, NSSize, NSString};
@@ -58,10 +58,9 @@ pub fn palette(view: &NSView) -> Palette {
     Palette::for_dark(is_dark(view))
 }
 
-/// Pixelify Sans when it registered (see `mod.rs`), else the system's monospaced digits.
-pub fn pixel_font(size: f64) -> Retained<NSFont> {
-    NSFont::fontWithName_size(&NSString::from_str("PixelifySans-Regular"), size)
-        .unwrap_or_else(|| NSFont::monospacedDigitSystemFontOfSize_weight(size, unsafe { NSFontWeightRegular }))
+/// Numbers (memory, ports, pids, counts): the system font with fixed-width digits, so columns line up.
+pub fn number_font(size: f64) -> Retained<NSFont> {
+    NSFont::monospacedDigitSystemFontOfSize_weight(size, unsafe { NSFontWeightMedium })
 }
 
 pub fn system_font(size: f64, bold: bool) -> Retained<NSFont> {
@@ -144,7 +143,7 @@ fn draw_board(view: &NSView, snap: &Snap) {
     rounded(window, 8.0, &rgb(p.lcd, 1.0));
     stroke_rounded(window, 8.0, &rgb(p.ink, 0.25), 1.0);
     draw_kitten(snap, 20.0, 22.0, 4.0);
-    text(&snap.header.status, 104.0, 38.0, &pixel_font(13.0), &ink, 110.0);
+    text(&snap.header.status, 104.0, 38.0, &number_font(13.0), &ink, 110.0);
 
     // The LCD body: filter, rows and the notice line.
     let body = rect(INSET, HEADER_H, WIDTH - 2.0 * INSET, SEARCH_H + snap.list_h + NOTICE_H);
@@ -158,7 +157,7 @@ fn draw_board(view: &NSView, snap: &Snap) {
     let y = footer_top(snap.list_h) + 18.0;
     let shell_text = rgb(p.shell_text, 1.0);
     let w = text(snap.footer.switch_label, 62.0, y, &system_font(12.0, false), &shell_text, 100.0);
-    text(&snap.footer.switch_count.to_string(), 66.0 + w, y, &pixel_font(13.0), &shell_text, 40.0);
+    text(&snap.footer.switch_count.to_string(), 66.0 + w, y, &number_font(13.0), &shell_text, 40.0);
 }
 
 fn draw_rows(view: &NSView, snap: &Snap) {
@@ -173,7 +172,7 @@ fn draw_rows(view: &NSView, snap: &Snap) {
     }
     let name_font = system_font(13.0, false);
     let detail_font = system_font(11.0, false);
-    let num_font = pixel_font(13.0);
+    let num_font = number_font(13.0);
     for (i, row) in snap.rows.iter().enumerate() {
         let y = i as f64 * ROW_H;
         if let Some(d) = row.dust {
