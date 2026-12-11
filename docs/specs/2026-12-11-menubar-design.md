@@ -27,7 +27,7 @@
 
 ## Popover layout
 
-400 pt wide. Its height follows the rows, up to 70% of the screen, after which the table scrolls.
+400 pt wide. Its height follows the rows, up to 70% of the screen, after which the table scrolls. The whole popover is ginger, its arrow and outer edge included: a `Backdrop` view sits at the back of the popover's frame view, under the system material.
 
 1. **Header (ginger shell, 92 pt).** Left: an inset LCD window with the full-colour kitten (the 19×12 sprite from `kitten.rs` at 4 pt per pixel) and one line of status. Right: the Apps / Ports segmented control with counts, and a refresh button.
 2. **LCD body.** A search field ("Filter apps" / "Filter ports"), then the rows.

@@ -381,6 +381,23 @@ macro_rules! view_new {
 view_new!(Board);
 view_new!(Rows);
 view_new!(Sheet);
+view_new!(Backdrop);
+
+define_class!(
+    /// Sits behind the popover's content, inside its frame view, so the arrow and the edge around the
+    /// content are ginger too instead of the system's grey material.
+    #[unsafe(super(NSView, NSResponder, objc2::runtime::NSObject))]
+    #[thread_kind = MainThreadOnly]
+    #[name = "KatBackdrop"]
+    pub struct Backdrop;
+
+    impl Backdrop {
+        #[unsafe(method(drawRect:))]
+        fn draw_rect(&self, _dirty: NSRect) {
+            fill(self.bounds(), &rgb(palette(self).shell, 1.0));
+        }
+    }
+);
 
 /// The menu bar icon: a pixel cat head, drawn as a template image so it follows the menu bar's colour.
 pub fn status_image() -> Retained<NSImage> {

@@ -20,7 +20,7 @@ use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, NSObject, NSObjectProtocol, ProtocolObject, Sel};
 use objc2::{define_class, msg_send, sel, MainThreadMarker, MainThreadOnly};
 use objc2_app_kit::{
-    NSAccessibility, NSAccessibilityElement, NSAccessibilityListRole, NSAccessibilityStaticTextRole, NSApplication, NSApplicationActivationPolicy, NSButton, NSControl, NSControlStateValueOff, NSControlStateValueOn,
+    NSAccessibility, NSAutoresizingMaskOptions, NSWindowOrderingMode, NSAccessibilityElement, NSAccessibilityListRole, NSAccessibilityStaticTextRole, NSApplication, NSApplicationActivationPolicy, NSButton, NSControl, NSControlStateValueOff, NSControlStateValueOn,
     NSControlTextEditingDelegate, NSEventMask, NSEventModifierFlags, NSEventType, NSImage, NSMenu, NSMenuItem, NSPopover,
     NSPopoverBehavior, NSPopoverDelegate, NSScreen, NSScrollView, NSSearchField, NSSearchFieldDelegate, NSSegmentSwitchTracking,
     NSSegmentedControl, NSStatusBar, NSStatusItem, NSSwitch, NSTextFieldDelegate, NSTextView,
@@ -246,7 +246,24 @@ fn show_popover() {
         if let Some(w) = v.search.window() {
             w.makeFirstResponder(Some(&v.search));
         }
+        paint_frame(v, mtm);
     });
+}
+
+/// NSPopover draws its arrow and a thin edge around the content in the system material, outside our
+/// views. Putting a ginger `Backdrop` at the back of the popover's frame view colours those too.
+fn paint_frame(v: &Views, mtm: MainThreadMarker) {
+    let Some(content) = v.board.window().and_then(|w| w.contentView()) else { return };
+    let Some(frame) = (unsafe { content.superview() }) else { return };
+    let ours = frame.subviews().iter().any(|s| s.isKindOfClass(<draw::Backdrop as objc2::ClassType>::class()));
+    if ours {
+        return;
+    }
+    let backdrop = draw::Backdrop::new(mtm, frame.bounds());
+    backdrop.setAutoresizingMask(
+        NSAutoresizingMaskOptions::ViewWidthSizable | NSAutoresizingMaskOptions::ViewHeightSizable,
+    );
+    frame.addSubview_positioned_relativeTo(&backdrop, NSWindowOrderingMode::Below, None);
 }
 
 fn update_menu(v: &Views) {
