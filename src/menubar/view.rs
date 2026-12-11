@@ -270,7 +270,10 @@ pub fn rows(m: &Model, now: Instant) -> Vec<Row> {
 }
 
 pub fn footer(m: &Model) -> Footer {
-    let n = m.targets().len();
+    let targets = m.targets().len();
+    // The count only appears for ticked rows. With nothing ticked the button acts on the highlighted row,
+    // like Enter in the TUI, and just says "Quit" / "Stop".
+    let n = if m.pick().selected.is_empty() { 0 } else { targets };
     match m.tab {
         Tab::Apps => Footer {
             switch_label: "Background",
@@ -278,7 +281,7 @@ pub fn footer(m: &Model) -> Footer {
             switch_count: visible(&m.apps, true, &m.filter).len() - visible(&m.apps, false, &m.filter).len(),
             force_title: "Force Quit…",
             primary_title: if n == 0 { "Quit".into() } else { format!("Quit {n}") },
-            enabled: n > 0,
+            enabled: targets > 0,
             filter_placeholder: "Filter apps",
             empty_text: "No apps match",
         },
@@ -292,7 +295,7 @@ pub fn footer(m: &Model) -> Footer {
                 .count(),
             force_title: "Kill…",
             primary_title: if n == 0 { "Stop".into() } else { format!("Stop {n}") },
-            enabled: n > 0,
+            enabled: targets > 0,
             filter_placeholder: "Filter ports",
             empty_text: "No listening ports match",
         },
@@ -399,7 +402,11 @@ mod tests {
         m.set_cursor_pid(3);
         let f = footer(&m);
         assert_eq!(f.primary_title, "Quit");
-        assert!(!f.enabled);
+        assert!(!f.enabled, "Finder is protected, so there's nothing to quit");
+        m.set_cursor_pid(1);
+        let f = footer(&m);
+        assert_eq!(f.primary_title, "Quit", "no count when nothing is ticked");
+        assert!(f.enabled, "acts on the highlighted row");
     }
 
     #[test]

@@ -37,7 +37,7 @@
    - A pending row shows `quitting…` or `stopping…` in the status line colour. A gone row breaks into pixel dust over `kitten::PUFF_FOR`, then drops out at the next refresh.
    - Nothing matches the filter: "No apps match" / "No listening ports match".
 3. **Notice line.** The current toast (`✓ Quitting Slack`, `Slack still open (save dialog?)`, `Couldn't stop :3000 node`), on the LCD, for its usual 3 seconds.
-4. **Footer (ginger shell).** Left: a switch, "Background 31" on Apps or "Locked 4" on Ports (the number is how many it would show). Right: a "Force Quit…" or "Kill…" button in danger red ink, and the primary "Quit N" or "Stop N" button. N counts only what `pick_targets` would act on. With nothing to act on, both are disabled.
+4. **Footer (ginger shell).** Left: a switch, "Background 31" on Apps or "Locked 4" on Ports (the number is how many it would show). Right: a "Force Quit…" or "Kill…" button in danger red ink, and the primary "Quit N" or "Stop N" button. N counts the ticked rows `pick_targets` would act on. With nothing ticked the button reads just "Quit" or "Stop" and acts on the highlighted row, like Enter in the TUI. With nothing to act on, both buttons are disabled.
 
 ## Status line
 
