@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="kat is a macOS terminal app for quitting apps and stopping whatever is on a port. It has a kitten.">
+<meta name="description" content="kat is a macOS app for quitting apps and stopping whatever is on a port, in your terminal or your menu bar. It has a kitten.">
 <title>kat</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -126,7 +126,59 @@ kbd.cap { font: 700 14px var(--font-mono); min-width: 40px; text-align: center; 
 .end canvas { width: 190px; height: 120px; image-rendering: pixelated; }
 footer { padding-block: 28px 48px; color: var(--muted); font: 13px var(--font-mono); }
 
+
+/* menu bar: a mock of the kat ui popover, in the app's own palette (src/menubar/view.rs) */
+.mb { --shell: #E9823A; --shell-text: #2A1608; --lcd: #DCE3C8; --ink: #232A1C; --ink2: #4A5538; --danger: #B3261E; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mb { --shell: #7A3A14; --shell-text: #FFE9D6; --lcd: #263022; --ink: #D6E4B4; --ink2: #9DAA84; --danger: #FF8A80; } }
+:root[data-theme="dark"] .mb { --shell: #7A3A14; --shell-text: #FFE9D6; --lcd: #263022; --ink: #D6E4B4; --ink2: #9DAA84; --danger: #FF8A80; }
+.mbgrid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: start; }
+.mbgrid ol { margin: 0 0 28px; padding-left: 1.2em; color: var(--muted); }
+.mbgrid li { margin-bottom: 10px; }
+.mbgrid li b { color: var(--fg); font-weight: 600; }
+.mb { font: 13px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-body); color: var(--ink); max-width: 400px; width: 100%; justify-self: center; }
+.mb .bar { display: flex; justify-content: flex-end; align-items: center; gap: 14px; height: 28px; padding: 0 14px; background: color-mix(in srgb, var(--fg) 8%, var(--bg)); border-radius: 8px 8px 0 0; color: var(--fg); font-size: 13px; }
+.mb .bar canvas { width: 18px; height: 16px; image-rendering: pixelated; }
+.mb .bar .cat { position: relative; display: grid; place-items: center; width: 30px; height: 22px; border-radius: 5px; background: color-mix(in srgb, var(--fg) 14%, transparent); }
+.mb .arrow { width: 0; height: 0; border: 9px solid transparent; border-bottom-color: var(--shell); margin: 2px 18px 0 auto; }
+.mb .pop { background: var(--shell); border-radius: 14px; padding: 10px 6px 0; box-shadow: 0 18px 40px rgba(42,26,18,.22); }
+.mb .top { display: flex; gap: 12px; padding: 0 6px 10px; }
+.mb .win { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; background: var(--lcd); border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 8px; padding: 10px; }
+.mb .win canvas { width: 76px; height: 48px; image-rendering: pixelated; flex-shrink: 0; }
+.mb .status { font-weight: 500; font-variant-numeric: tabular-nums; }
+.mb .right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.mb .seg { display: flex; background: color-mix(in srgb, var(--shell-text) 12%, transparent); border-radius: 7px; padding: 2px; }
+.mb .seg button { font: inherit; border: 0; background: none; color: var(--shell-text); padding: 4px 10px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+.mb .seg button[aria-pressed="true"] { background: var(--ink); color: var(--lcd); }
+.mb .refresh { font: inherit; width: 34px; height: 26px; border: 0; border-radius: 6px; background: color-mix(in srgb, var(--shell-text) 12%, transparent); color: var(--shell-text); }
+.mb .lcd { background: var(--lcd); border-radius: 10px; padding: 8px 0; }
+.mb .search { margin: 0 8px 6px; padding: 5px 10px; border-radius: 7px; background: color-mix(in srgb, #fff 70%, var(--lcd)); color: color-mix(in srgb, var(--ink) 55%, transparent); }
+:root[data-theme="dark"] .mb .search { background: color-mix(in srgb, #000 30%, var(--lcd)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mb .search { background: color-mix(in srgb, #000 30%, var(--lcd)); } }
+.mb .r { display: grid; grid-template-columns: 20px 20px minmax(0, 1fr) auto 58px; align-items: center; gap: 8px; height: 30px; margin: 0 4px; padding: 0 8px; border-radius: 5px; cursor: pointer; }
+.mb .r.cur { background: var(--ink); color: var(--lcd); }
+.mb .r.lock { opacity: .55; cursor: default; }
+.mb .chk { width: 14px; height: 14px; border: 1.5px solid currentColor; border-radius: 3px; position: relative; }
+.mb .r.sel .chk::after { content: ""; position: absolute; inset: 2px; background: currentColor; border-radius: 1.5px; }
+.mb .ic { width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; font: 700 11px var(--font-body); color: #fff; }
+.mb .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; }
+.mb .nm small { font-size: 11px; color: var(--ink2); margin-left: 6px; }
+.mb .r.cur .nm small { color: inherit; opacity: .75; }
+.mb .segs { display: flex; gap: 2px; }
+.mb .segs i { width: 5px; height: 10px; background: currentColor; }
+.mb .segs i.off { opacity: .14; }
+.mb .sz { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+.mb .foot { display: flex; align-items: center; gap: 8px; padding: 12px 6px 12px; color: var(--shell-text); }
+.mb .sw { width: 38px; height: 22px; border-radius: 11px; background: color-mix(in srgb, var(--shell-text) 18%, transparent); position: relative; flex-shrink: 0; }
+.mb .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+.mb .foot .n { font-weight: 500; font-variant-numeric: tabular-nums; }
+.mb .foot .sp { flex: 1; }
+.mb .foot button { font: inherit; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+.mb .force { background: color-mix(in srgb, var(--shell-text) 12%, transparent); color: var(--danger); }
+.mb .quit { background: #232A1C; color: #fff; min-width: 72px; }
+.mb .quit:disabled, .mb .force:disabled { opacity: .5; cursor: default; }
+
 @media (max-width: 860px) {
+  .mbgrid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-bottom: 56px; }
   .tabs3, .strip { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -146,19 +198,20 @@ footer { padding-block: 28px 48px; color: var(--muted); font: 13px var(--font-mo
   <a class="brand" href="#top"><canvas class="kit" width="19" height="12" aria-hidden="true"></canvas>kat</a>
   <div class="links">
     <a class="hide-s" href="#what">what it does</a>
+    <a class="hide-s" href="#menubar">menu bar</a>
     <a href="https://github.com/pregnantboy/kat">github ↗</a>
   </div>
 </div></nav>
 
 <header class="hero" id="top"><div class="wrap">
   <div>
-    <div class="eyebrow">a terminal app for macOS</div>
+    <div class="eyebrow">for the macOS terminal and menu bar</div>
     <h1>Quit the app<br><span class="dust">Pet&nbsp;the&nbsp;kat</span></h1>
     <p class="lede">kat lists what's running and what's listening on a port. Pick what you're done with, press ⏎, and a small ginger kitten swats it away.</p>
     <div class="install"><code><span class="p">$</span> brew install pregnantboy/tap/kat</code><button type="button" id="copy">copy</button></div>
     <div class="stickers">
       <span class="sticker">has a kitten</span>
-      <span class="sticker">Rust + Ratatui</span>
+      <span class="sticker">lives in your menu bar</span>
       <span class="sticker">arm64 &amp; x86_64</span>
     </div>
   </div>
@@ -225,10 +278,48 @@ com.apple.Music</div>
   </div>
 </div></section>
 
+<section id="menubar"><div class="wrap mbgrid">
+  <div>
+    <h2>Or keep it in the menu bar</h2>
+    <p class="sub">Same apps, same ports, same locks. Run <code>kat ui</code> and a small pixel cat sits next to your clock. Click it, tick what you're done with, press Quit.</p>
+    <ol>
+      <li><b>No terminal needed.</b> <code>kat ui</code> returns straight away, so you can close the window. The cat stays.</li>
+      <li><b>Starts when you sign in</b> with <code>brew services start kat</code>.</li>
+      <li><b>Force Quit and Kill ask first</b>, in plain words. The kitten sits that part out.</li>
+      <li><b>Right-click the cat</b> to sort, show background apps or locked ports, or edit your exclusions.</li>
+    </ol>
+    <div class="install"><code><span class="p">$</span> kat ui</code></div>
+  </div>
+
+  <div class="mb" id="mb" aria-label="kat ui menu bar demo. Click a row to tick it.">
+    <div class="bar" aria-hidden="true"><span>⌁</span><span class="cat"><canvas id="mbicon" width="9" height="8"></canvas></span><span>Tue 9:41</span></div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="pop">
+      <div class="top">
+        <div class="win"><canvas class="kit" width="19" height="12" aria-hidden="true"></canvas><span class="status" id="mbstatus"></span></div>
+        <div class="right">
+          <div class="seg"><button type="button" aria-pressed="true">Apps 7</button><button type="button" aria-pressed="false" tabindex="-1">Ports 5</button></div>
+          <button type="button" class="refresh" aria-label="Refresh">↻</button>
+        </div>
+      </div>
+      <div class="lcd">
+        <div class="search">⌕ Filter apps</div>
+        <div id="mbrows"></div>
+      </div>
+      <div class="foot">
+        <span class="sw" aria-hidden="true"></span><span>Background <span class="n">31</span></span>
+        <span class="sp"></span>
+        <button type="button" class="force" id="mbforce">Force Quit…</button>
+        <button type="button" class="quit" id="mbquit">Quit</button>
+      </div>
+    </div>
+  </div>
+</div></section>
+
 <section><div class="wrap end">
   <div>
     <h2>Get kat</h2>
-    <p class="sub" style="margin-bottom:24px">macOS only, Apple silicon and Intel. Update with <code>brew upgrade</code>. In iTerm2 and WezTerm, rows show real app icons.</p>
+    <p class="sub" style="margin-bottom:24px">macOS only, Apple silicon and Intel. Update with <code>brew upgrade</code>, then <code>brew services restart kat</code> if the cat is running. In iTerm2 and WezTerm, rows show real app icons.</p>
     <div class="install"><code><span class="p">$</span> brew install pregnantboy/tap/kat</code><button type="button" class="copy2">copy</button></div>
   </div>
   <canvas class="kit" id="bigkit" width="19" height="12" aria-hidden="true"></canvas>
@@ -400,6 +491,45 @@ let last = "";
   requestAnimationFrame(loop);
 })();
 render();
+// Menu bar demo: the kat ui popover. Clicking a row ticks it, like the real one's checkbox.
+const MB = [
+  { name: "Slack", mem: 1.4e9, c: "#4A154B", l: "S" },
+  { name: "Google Chrome", mem: 1.1e9, c: "#1A73E8", l: "C" },
+  { name: "Xcode", mem: 860e6, c: "#147EFB", l: "X" },
+  { name: "Spotify", mem: 512e6, c: "#1DB954", l: "S" },
+  { name: "zoom.us", mem: 344e6, c: "#2D8CFF", l: "Z" },
+  { name: "Finder", mem: 188e6, c: "#5AA9F5", l: "F", lock: "excluded" },
+];
+const mbSel = new Set([0]);
+let mbCur = 1;
+function mbRender() {
+  const max = Math.max(...MB.map(a => a.mem));
+  $("mbrows").innerHTML = MB.map((a, i) => {
+    const n = Math.min(10, Math.ceil(a.mem * 10 / max));
+    const segs = Array.from({ length: 10 }, (_, k) => `<i${k < n ? "" : ' class="off"'}></i>`).join("");
+    const cls = "r" + (i === mbCur ? " cur" : "") + (mbSel.has(i) ? " sel" : "") + (a.lock ? " lock" : "");
+    const box = a.lock ? '<span aria-hidden="true">🔒</span>' : '<span class="chk" aria-hidden="true"></span>';
+    return `<div class="${cls}" data-mb="${i}" role="checkbox" aria-checked="${mbSel.has(i)}" aria-disabled="${!!a.lock}" tabindex="${a.lock ? -1 : 0}">${box}<span class="ic" style="background:${a.c}">${a.l}</span><span class="nm">${esc(a.name)}${a.lock ? `<small>${a.lock}</small>` : ""}</span><span class="segs" aria-hidden="true">${segs}</span><span class="sz">${fmt(a.mem)}</span></div>`;
+  }).join("");
+  const picked = [...mbSel].map(i => MB[i]);
+  $("mbstatus").textContent = picked.length ? `eyeing ${fmt(picked.reduce((t, a) => t + a.mem, 0))}` : `${MB.length} apps · ${fmt(MB.reduce((t, a) => t + a.mem, 0))}`;
+  $("mbquit").textContent = picked.length ? `Quit ${picked.length}` : "Quit";
+  const can = picked.length > 0 || !MB[mbCur]?.lock;
+  $("mbquit").disabled = $("mbforce").disabled = !can;
+}
+function mbToggle(i) { if (MB[i].lock) return; mbCur = i; mbSel.has(i) ? mbSel.delete(i) : mbSel.add(i); mbRender(); }
+$("mbrows").addEventListener("click", e => { const r = e.target.closest("[data-mb]"); if (r) mbToggle(+r.dataset.mb); });
+$("mbrows").addEventListener("keydown", e => { const r = e.target.closest("[data-mb]"); if (r && (e.key === " " || e.key === "Enter")) { e.preventDefault(); mbToggle(+r.dataset.mb); } });
+$("mbquit").addEventListener("click", () => { swatAt = performance.now(); $("mbstatus").textContent = "quitting…"; });
+$("mbforce").addEventListener("click", () => { $("mbstatus").textContent = "asks first, in red"; });
+(function mbIcon() {
+  // The status item's 9×8 pixel cat head (src/menubar/draw.rs), drawn in the page's text colour.
+  const CAT = ["X.......X", "XX.....XX", "XXXXXXXXX", "XX.XXX.XX", "XX.XXX.XX", "XXXX.XXXX", "XXXXXXXXX", ".XXXXXXX."];
+  const g = $("mbicon").getContext("2d");
+  g.fillStyle = getComputedStyle(document.body).color;
+  CAT.forEach((row, y) => [...row].forEach((c, x) => { if (c === "X") g.fillRect(x, y, 1, 1); }));
+})();
+mbRender();
 </script>
 </body>
 </html>
