@@ -6,7 +6,7 @@
 
 macos
 
-Native macOS only (Rust, AppKit via objc2). Two surfaces: the terminal UI (`kat`) and a menu bar app (`kat ui`, planned). Design mockups are drawn in HTML on a claude.ai design canvas, but the shipping UI is native.
+Native macOS only (Rust, AppKit via objc2). Two surfaces: the terminal UI (`kat`) and a menu bar app (`kat ui`). Design mockups are drawn in HTML on a claude.ai design canvas, but the shipping UI is native.
 
 ## Users
 

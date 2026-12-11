@@ -1,0 +1,1 @@
+`PixelifySans.ttf` is Pixelify Sans by the Pixelify Sans Project Authors, from google/fonts (`ofl/pixelifysans`), under the SIL Open Font License 1.1 (`PixelifySans-OFL.txt`). `kat ui` embeds it for numbers.

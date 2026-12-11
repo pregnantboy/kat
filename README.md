@@ -50,12 +50,28 @@ Apps get a polite quit first, so they can still ask to save. If one is still ope
 
 Memory is the same number Activity Monitor shows. The Ports tab shows each listening port, the folder the process was started from, and its pid, so you can stop `next dev` on `:3000` without hunting through `lsof`.
 
+## Menu bar
+
+```sh
+kat ui
+```
+
+puts kat in the menu bar as a small pixel cat, with the same Apps and Ports tabs. Click the cat to open it, tick what you're done with, and press Quit or Stop. Force Quit… and Kill… ask first. Right-click the cat for sorting, showing background apps or locked ports, editing exclusions, and quitting kat.
+
+`kat ui` returns straight away, so you can close the terminal. To start it at login instead:
+
+```sh
+brew services start kat
+```
+
+After `brew upgrade`, run `brew services restart kat` to pick up the new version.
+
 ## What stays put
 
 Some rows are locked 🔒 and nothing in kat will quit them:
 
 - Finder
-- the terminal you started kat from
+- the terminal you started kat from (the menu bar app has none)
 - macOS background apps like `loginwindow` (quitting it logs you out)
 - ports owned by Docker or OrbStack, by another user, or by the system
 

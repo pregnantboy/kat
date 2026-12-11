@@ -10,7 +10,7 @@ pub fn parse(text: &str) -> Vec<String> {
         .collect()
 }
 
-fn path() -> Option<PathBuf> {
+pub fn path() -> Option<PathBuf> {
     std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config/kat/exclude"))
 }
 

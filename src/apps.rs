@@ -26,8 +26,14 @@ fn pump_run_loop() {
     NSRunLoop::currentRunLoop().runUntilDate(&until);
 }
 
+/// Off in the menu bar app: its NSApplication already runs the loop, and pumping it from inside a timer
+/// callback would let other callbacks run in the middle of a refresh.
+pub static PUMP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
 pub fn list() -> Vec<App> {
-    pump_run_loop();
+    if PUMP.load(std::sync::atomic::Ordering::Relaxed) {
+        pump_run_loop();
+    }
     NSWorkspace::sharedWorkspace()
         .runningApplications()
         .iter()

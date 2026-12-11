@@ -502,9 +502,18 @@ impl Model {
     /// Shows or hides what the current tab hides by default: background apps, or locked ports.
     pub fn toggle_hidden(&mut self) {
         match self.tab {
-            Tab::Apps => self.show_bg = !self.show_bg,
-            Tab::Ports => self.show_locked = !self.show_locked,
+            Tab::Apps => self.toggle_background(),
+            Tab::Ports => self.toggle_locked(),
         }
+    }
+
+    pub fn toggle_background(&mut self) {
+        self.show_bg = !self.show_bg;
+        self.clamp_cursor();
+    }
+
+    pub fn toggle_locked(&mut self) {
+        self.show_locked = !self.show_locked;
         self.clamp_cursor();
     }
 

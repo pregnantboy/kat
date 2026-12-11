@@ -1,5 +1,5 @@
 service do
-  run [opt_bin/"kat", "ui"]
+  run [opt_bin/"kat", "ui", "--foreground"]
   keep_alive crashed: true
 end
 

@@ -135,8 +135,9 @@ pub fn puff(line: &Line, age: Duration) -> Option<Line<'static>> {
     Some(Line::from(dust).dim())
 }
 
-fn color(c: u8) -> Option<Color> {
-    let (r, g, b) = match c {
+/// The sprite's colour for one pixel code, or None for a clear pixel. The menu bar draws from this too.
+pub fn rgb(c: u8) -> Option<(u8, u8, u8)> {
+    Some(match c {
         b'O' => (92, 52, 34),    // outline
         b'F' => (244, 164, 84),  // ginger fur
         b'W' => (255, 246, 232), // paws
@@ -146,18 +147,26 @@ fn color(c: u8) -> Option<Color> {
         b'B' => (255, 186, 186), // blush
         b'N' => (232, 96, 128),  // nose
         _ => return None,
-    };
-    Some(Color::Rgb(r, g, b))
+    })
 }
 
-pub fn lines(pose: Pose) -> Vec<Line<'static>> {
-    let sprite = match pose {
+fn color(c: u8) -> Option<Color> {
+    rgb(c).map(|(r, g, b)| Color::Rgb(r, g, b))
+}
+
+/// The 19×12 pixel rows for a pose, one byte per pixel (see `rgb`).
+pub fn sprite(pose: Pose) -> &'static [&'static str; 12] {
+    match pose {
         Pose::Idle => &IDLE,
         Pose::Breathe => &BREATHE,
         Pose::Squint => &SQUINT,
         Pose::PawUp => &PAW_UP,
         Pose::Swipe => &SWIPE,
-    };
+    }
+}
+
+pub fn lines(pose: Pose) -> Vec<Line<'static>> {
+    let sprite = sprite(pose);
     sprite
         .chunks(2)
         .map(|pair| {
