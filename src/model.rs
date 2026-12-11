@@ -466,21 +466,94 @@ impl Model {
         self.picker(self.tab).toggle_all(&items);
     }
 
+    // Actions shared by the TUI keys and the menu bar's controls. None of them takes a pid to act on:
+    // `request` and `confirm_yes` get their targets from `pick_targets`.
+
+    pub fn set_tab(&mut self, tab: Tab) {
+        if self.tab != tab {
+            self.tab = tab;
+            self.filter.clear();
+        }
+    }
+
+    pub fn set_filter(&mut self, filter: &str) {
+        self.filter = filter.to_string();
+        self.clamp_cursor();
+    }
+
+    /// Moves the cursor to `pid`'s row on the current tab. Returns false if it isn't listed.
+    pub fn set_cursor_pid(&mut self, pid: i32) -> bool {
+        match self.items().iter().position(|i| i.pid == pid) {
+            Some(i) => {
+                self.picker(self.tab).list.select(Some(i));
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// Toggles selection on `pid`'s row, as `space` does on the cursor row.
+    pub fn toggle_pid(&mut self, pid: i32) {
+        if self.set_cursor_pid(pid) {
+            self.toggle_cursor();
+        }
+    }
+
+    /// Shows or hides what the current tab hides by default: background apps, or locked ports.
+    pub fn toggle_hidden(&mut self) {
+        match self.tab {
+            Tab::Apps => self.show_bg = !self.show_bg,
+            Tab::Ports => self.show_locked = !self.show_locked,
+        }
+        self.clamp_cursor();
+    }
+
+    pub fn set_sort(&mut self, sort: Sort) {
+        self.sort = sort;
+        sort_apps(&mut self.apps, self.sort);
+    }
+
+    pub fn refresh_with_toast(&mut self) {
+        self.refresh();
+        self.set_toast(format!("↻ {} apps · {} ports", self.apps.len(), self.ports.len()));
+    }
+
+    /// Quit or stop the targets now; force quit or kill asks first by opening `confirm`.
+    pub fn request(&mut self, force: bool) {
+        let tab = self.tab;
+        match self.targets() {
+            t if t.is_empty() => self.set_toast(if tab == Tab::Apps { "Nothing to quit" } else { "Nothing to stop" }),
+            t if force => self.confirm = Some((tab, t)),
+            t => self.send(tab, t, false),
+        }
+    }
+
+    /// Force quits or kills what `confirm` lists, re-checked against the current rows.
+    pub fn confirm_yes(&mut self) {
+        let Some((tab, targets)) = self.confirm.take() else { return };
+        // The confirm may have sat open a while: re-check against the current rows.
+        let pids: HashSet<i32> = targets.iter().map(|t| t.pid).collect();
+        let items = if tab == self.tab { self.items() } else { Vec::new() };
+        match pick_targets(&items, &pids, None) {
+            t if t.is_empty() => self.set_toast(if tab == Tab::Apps { "Nothing to quit" } else { "Nothing to stop" }),
+            t => self.send(tab, t, true),
+        }
+    }
+
+    pub fn confirm_no(&mut self) {
+        self.confirm = None;
+    }
+
     /// Returns false when the app should exit.
     pub fn on_key(&mut self, key: KeyEvent) -> bool {
         if key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL) {
             return false;
         }
-        if let Some((tab, targets)) = self.confirm.take() {
+        if self.confirm.is_some() {
             if key.code == KeyCode::Char('y') {
-                // The modal may have sat open a while: re-check against the current rows.
-                let pids: HashSet<i32> = targets.iter().map(|t| t.pid).collect();
-                match pick_targets(&self.items(), &pids, None) {
-                    t if t.is_empty() => {
-                        self.set_toast(if tab == Tab::Apps { "Nothing to quit" } else { "Nothing to stop" })
-                    }
-                    t => self.send(tab, t, true),
-                }
+                self.confirm_yes();
+            } else {
+                self.confirm_no();
             }
             return true;
         }
@@ -507,43 +580,23 @@ impl Model {
             self.clamp_cursor();
             return true;
         }
-        let nothing = if tab == Tab::Apps { "Nothing to quit" } else { "Nothing to stop" };
         match key.code {
             KeyCode::Esc if !self.filter.is_empty() => self.filter.clear(),
             KeyCode::Esc => return false,
-            KeyCode::Tab => {
-                self.tab = if tab == Tab::Apps { Tab::Ports } else { Tab::Apps };
-                self.filter.clear();
-            }
+            KeyCode::Tab => self.set_tab(if tab == Tab::Apps { Tab::Ports } else { Tab::Apps }),
             KeyCode::Up | KeyCode::Char('k') => self.picker(tab).list.select_previous(),
             KeyCode::Down | KeyCode::Char('j') => self.picker(tab).list.select_next(),
             KeyCode::Char(' ') => self.toggle_cursor(),
             KeyCode::Char('a') => self.toggle_all(),
-            KeyCode::Enter => match self.targets() {
-                t if t.is_empty() => self.set_toast(nothing),
-                t => self.send(tab, t, false),
-            },
-            KeyCode::Char('Q') => match self.targets() {
-                t if t.is_empty() => self.set_toast(nothing),
-                t => self.confirm = Some((tab, t)),
-            },
+            KeyCode::Enter => self.request(false),
+            KeyCode::Char('Q') => self.request(true),
             KeyCode::Char('/') => self.filtering = true,
-            KeyCode::Char('s') if tab == Tab::Apps => {
-                self.sort = match self.sort {
-                    Sort::Memory => Sort::Name,
-                    Sort::Name => Sort::Memory,
-                };
-                sort_apps(&mut self.apps, self.sort);
-            }
-            // `h` shows what each tab hides by default: background apps, or locked ports.
-            KeyCode::Char('h') => match tab {
-                Tab::Apps => self.show_bg = !self.show_bg,
-                Tab::Ports => self.show_locked = !self.show_locked,
-            },
-            KeyCode::Char('r') => {
-                self.refresh();
-                self.set_toast(format!("↻ {} apps · {} ports", self.apps.len(), self.ports.len()));
-            }
+            KeyCode::Char('s') if tab == Tab::Apps => self.set_sort(match self.sort {
+                Sort::Memory => Sort::Name,
+                Sort::Name => Sort::Memory,
+            }),
+            KeyCode::Char('h') => self.toggle_hidden(),
+            KeyCode::Char('r') => self.refresh_with_toast(),
             KeyCode::Char('?') => self.help = true,
             _ => {}
         }
@@ -871,5 +924,94 @@ mod tests {
         m.on_key(KeyEvent::new(KeyCode::Char('h'), KeyModifiers::NONE));
         assert!(m.show_bg && !m.show_locked);
         assert_eq!(m.background_hidden(), 0);
+    }
+
+    // Shared actions. None of these may reach `send` with a real pid: only force (which opens
+    // `confirm`) and confirm_yes with pids outside the rows are exercised.
+
+    #[test]
+    fn set_tab_clears_filter_only_on_change() {
+        let mut m = port_model();
+        m.filter = "py".into();
+        m.set_tab(Tab::Ports);
+        assert_eq!(m.filter, "py");
+        m.set_tab(Tab::Apps);
+        assert_eq!(m.tab, Tab::Apps);
+        assert!(m.filter.is_empty());
+    }
+
+    #[test]
+    fn set_cursor_pid_moves_to_the_row_or_refuses() {
+        let mut m = port_model();
+        assert!(m.set_cursor_pid(13));
+        assert_eq!(m.cursor_pid(), Some(13));
+        assert!(!m.set_cursor_pid(999999));
+        assert_eq!(m.cursor_pid(), Some(13));
+    }
+
+    #[test]
+    fn toggle_pid_refuses_protected_and_unknown_rows() {
+        let mut m = Model::new(excluded(), TERMINAL);
+        m.apply_refresh(sample());
+        m.toggle_pid(3); // Finder, excluded
+        m.toggle_pid(TERMINAL);
+        m.toggle_pid(999999);
+        assert!(m.app_pick.selected.is_empty());
+        m.toggle_pid(1);
+        assert!(m.app_pick.selected.contains(&1));
+        m.toggle_pid(1);
+        assert!(m.app_pick.selected.is_empty());
+    }
+
+    #[test]
+    fn toggle_hidden_matches_h() {
+        let mut m = port_model();
+        m.toggle_hidden();
+        assert!(m.show_locked && !m.show_bg);
+        m.set_tab(Tab::Apps);
+        m.toggle_hidden();
+        assert!(m.show_bg);
+    }
+
+    #[test]
+    fn set_filter_keeps_cursor_on_a_visible_row() {
+        let mut m = port_model();
+        m.set_filter("8000");
+        assert_eq!(m.cursor_pid(), Some(13));
+    }
+
+    #[test]
+    fn request_force_opens_confirm_with_gated_targets() {
+        let mut m = port_model();
+        m.show_locked = true;
+        for pid in [10, 11, 12, 13] {
+            m.toggle_pid(pid);
+        }
+        m.request(true);
+        let (tab, t) = m.confirm.clone().expect("confirm open");
+        assert_eq!(tab, Tab::Ports);
+        assert_eq!(sorted(t.iter().map(|i| i.pid).collect()), vec![10, 13]);
+        m.confirm_no();
+        assert!(m.confirm.is_none());
+    }
+
+    #[test]
+    fn request_with_nothing_toasts() {
+        let mut m = Model::new(excluded(), TERMINAL);
+        m.apply_refresh(sample());
+        m.set_cursor_pid(3); // Finder is protected, so the cursor fallback gives nothing
+        m.request(false);
+        assert!(m.toast.as_ref().is_some_and(|t| t.0.contains("Nothing to quit")));
+        assert!(m.confirm.is_none());
+    }
+
+    #[test]
+    fn confirm_yes_regates_and_drops_unlisted_pids() {
+        let mut m = port_model();
+        m.confirm = Some((Tab::Ports, vec![item(999999, false), item(11, false)]));
+        m.confirm_yes(); // 999999 isn't listed and 11 is protected: nothing is sent
+        assert!(m.confirm.is_none());
+        assert!(m.port_pick.pending.is_empty());
+        assert!(m.toast.as_ref().is_some_and(|t| t.0.contains("Nothing to stop")));
     }
 }
